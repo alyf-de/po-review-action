@@ -37,13 +37,14 @@ MAX_MISMATCH_SECTION_CHARS = 20_000
 # format placeholders ({}, {0}, {name}, {0:.2f}), URLs and %-style placeholders.
 # Brace placeholders exclude spaces so CSS/JSON code blocks are not treated as tokens.
 # URLs use the ASCII URL characters so trailing CJK text or quotes are not included.
+# A URL needs a host, so a bare scheme such as "https://." in prose is not a token.
 # A tag left open at the end is a token too, since the page's next ">" would close it.
 # Quoted attribute values may contain ">"; a stray quote is matched as a plain character.
 PROTECTED_TOKEN_PATTERN = re.compile(
     r"""</?[a-zA-Z](?:"[^"]*"|'[^']*'|[^>])*(?:>|$)"""
     r"|\{\{.*?\}\}"
     r"|\{\w*(?:[:!][^{}\s]*)?\}"
-    r"|(?i:https?)://[A-Za-z0-9_\-.~:/?#\[\]@!$&*+,;=%()]+"
+    r"|(?i:https?)://[A-Za-z0-9\[][A-Za-z0-9_\-.~:/?#\[\]@!$&*+,;=%()]*"
     r"|%(?:\(\w+\))?[sd]",
     re.DOTALL,
 )

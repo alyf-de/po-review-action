@@ -608,6 +608,14 @@ msgstr ""
         self.assertEqual(list(changed_host[0]["extra"]), ["https://evil.example/docs"])
         self.assertEqual(lowercased_scheme, [])
 
+    def test_markup_mismatch_ignores_bare_url_scheme(self):
+        mismatches = self._mismatches(
+            "Enter the address, starting with http:// or https://.",
+            ("Adresse eingeben, die mit http:// oder https:// beginnt.",),
+        )
+
+        self.assertEqual(mismatches, [])
+
     def test_markup_mismatch_flags_changed_whitespace_inside_jinja(self):
         mismatches = self._mismatches(
             "{{ doc.name | replace('  ', ' ') }}",
