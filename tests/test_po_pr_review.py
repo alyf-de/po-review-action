@@ -616,6 +616,19 @@ msgstr ""
 
         self.assertEqual(mismatches, [])
 
+    def test_markup_mismatch_ignores_angle_bracket_placeholder(self):
+        translated = self._mismatches("<step key>", ("<Schrittschlüssel>",))
+        translated_in_path = self._mismatches(
+            "Opens /desk/<page>/{0}", ("Öffnet /desk/<Seite>/{0}",)
+        )
+        dropped_placeholder = self._mismatches(
+            "Opens /desk/<page>/{0}", ("Öffnet /desk/<Seite>/",)
+        )
+
+        self.assertEqual(translated, [])
+        self.assertEqual(translated_in_path, [])
+        self.assertEqual(list(dropped_placeholder[0]["missing"]), ["{0}"])
+
     def test_markup_mismatch_flags_changed_whitespace_inside_jinja(self):
         mismatches = self._mismatches(
             "{{ doc.name | replace('  ', ' ') }}",

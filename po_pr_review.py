@@ -33,6 +33,23 @@ SIMILARITY_TOLERANCE = 0.02
 # Leave room for language sections in the first comment.
 MAX_MISMATCH_SECTION_CHARS = 20_000
 
+# Only these names count as HTML tags, so a placeholder such as "<step key>" can be
+# translated. The list has the elements of the HTML standard, common obsolete ones
+# and the usual inline SVG and MathML roots.
+HTML_TAG_NAMES = frozenset(
+    """
+    a abbr acronym address area article aside audio b base bdi bdo big blockquote body
+    br button canvas caption center cite code col colgroup data datalist dd del details
+    dfn dialog div dl dt em embed fieldset figcaption figure font footer form frame
+    frameset h1 h2 h3 h4 h5 h6 head header hgroup hr html i iframe img input ins kbd
+    label legend li link main map mark marquee math menu meta meter nav noscript object
+    ol optgroup option output p path picture pre progress q rp rt ruby s samp script
+    search section select slot small source span strike strong style sub summary sup
+    svg table tbody td template textarea tfoot th thead time title tr track tt u ul var
+    video wbr
+    """.split()
+)
+
 # Tokens a translation must keep verbatim: HTML tags, Jinja expressions, Python
 # format placeholders ({}, {0}, {name}, {0:.2f}), URLs and %-style placeholders.
 # Brace placeholders exclude spaces so CSS/JSON code blocks are not treated as tokens.
@@ -41,7 +58,8 @@ MAX_MISMATCH_SECTION_CHARS = 20_000
 # A tag left open at the end is a token too, since the page's next ">" would close it.
 # Quoted attribute values may contain ">"; a stray quote is matched as a plain character.
 PROTECTED_TOKEN_PATTERN = re.compile(
-    r"""</?[a-zA-Z](?:"[^"]*"|'[^']*'|[^>])*(?:>|$)"""
+    rf"</?(?i:{'|'.join(sorted(HTML_TAG_NAMES))})(?![\w:-])"
+    r"""(?:"[^"]*"|'[^']*'|[^>])*(?:>|$)"""
     r"|\{\{.*?\}\}"
     r"|\{\w*(?:[:!][^{}\s]*)?\}"
     r"|(?i:https?)://[A-Za-z0-9\[][A-Za-z0-9_\-.~:/?#\[\]@!$&*+,;=%()]*"
